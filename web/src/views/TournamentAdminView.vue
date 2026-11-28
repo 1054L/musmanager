@@ -1299,32 +1299,34 @@ const normalizeStageKey = (stage) => {
                             <span class="text-xs font-black italic uppercase text-[#e9c349] tracking-widest">{{ getStageLabel(groupName) }}</span>
                             <span class="text-[9px] font-bold uppercase text-slate-500">{{ t('tournament_admin.groups.top_qualify_badge', { count: teamsPerGroup }) }}</span>
                           </div>
-                          <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                              <tr class="text-[9px] font-black uppercase text-slate-500 border-b border-white/5">
-                                <th class="p-2 text-center w-8">#</th>
-                                <th class="p-2">{{ t('tournament_view.classification.team') }}</th>
-                                <th class="p-2 text-center">{{ t('tournament_view.classification.played') }}</th>
-                                <th class="p-2 text-center text-emerald-400">{{ t('tournament_view.classification.mw') }}</th>
-                                <th class="p-2 text-center text-rose-400">{{ t('tournament_view.classification.ml') }}</th>
-                                <th class="p-2 text-center">{{ t('tournament_view.classification.vdiff') }}</th>
-                                <th class="p-2 text-center">{{ t('tournament_view.classification.tdiff') }}</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr v-for="(tRow, idx) in teams" :key="tRow.id || tRow.teamName"
-                                  class="border-b border-white/5 last:border-0"
-                                  :class="idx < teamsPerGroup ? 'bg-emerald-500/[0.06]' : ''">
-                                <td class="p-2 text-center font-black" :class="idx < teamsPerGroup ? 'text-[#e9c349]' : 'text-slate-600'">{{ idx + 1 }}</td>
-                                <td class="p-2 font-black uppercase italic text-white truncate max-w-[160px]">{{ tRow.teamName }}</td>
-                                <td class="p-2 text-center text-slate-400 font-bold">{{ tRow.matchesPlayed }}</td>
-                                <td class="p-2 text-center text-emerald-400 font-black">{{ tRow.matchesWon }}</td>
-                                <td class="p-2 text-center text-rose-400/60 font-bold">{{ tRow.matchesLost }}</td>
-                                <td class="p-2 text-center font-bold" :class="tRow.vacasDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ tRow.vacasDiff > 0 ? '+' : '' }}{{ tRow.vacasDiff }}</td>
-                                <td class="p-2 text-center font-bold" :class="tRow.tantosDiff >= 0 ? 'text-slate-300' : 'text-rose-400/70'">{{ tRow.tantosDiff > 0 ? '+' : '' }}{{ tRow.tantosDiff }}</td>
-                              </tr>
-                            </tbody>
-                          </table>
+                          <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                              <thead>
+                                <tr class="text-[9px] font-black uppercase text-slate-500 border-b border-white/5">
+                                  <th class="p-2 text-center" style="width: 34px; min-width: 34px;">#</th>
+                                  <th class="p-2">{{ t('tournament_view.classification.team') }}</th>
+                                  <th class="p-2 text-center whitespace-nowrap" style="width: 34px;">{{ t('tournament_view.classification.played') }}</th>
+                                  <th class="p-2 text-center text-emerald-400 whitespace-nowrap" style="width: 34px;">{{ t('tournament_view.classification.mw') }}</th>
+                                  <th class="p-2 text-center text-rose-400 whitespace-nowrap" style="width: 34px;">{{ t('tournament_view.classification.ml') }}</th>
+                                  <th class="p-2 text-center whitespace-nowrap" style="width: 42px;">{{ t('tournament_view.classification.vdiff') }}</th>
+                                  <th class="p-2 text-center whitespace-nowrap" style="width: 46px;">{{ t('tournament_view.classification.tdiff') }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr v-for="(tRow, idx) in teams" :key="tRow.id || tRow.teamName"
+                                    class="border-b border-white/5 last:border-0"
+                                    :class="idx < teamsPerGroup ? 'bg-emerald-500/[0.06]' : ''">
+                                  <td class="p-2 text-center font-black" style="width: 34px; min-width: 34px;" :class="idx < teamsPerGroup ? 'text-[#e9c349]' : 'text-slate-600'">{{ idx + 1 }}</td>
+                                  <td class="p-2 font-black uppercase italic text-white leading-tight">{{ tRow.teamName }}</td>
+                                  <td class="p-2 text-center text-slate-400 font-bold whitespace-nowrap">{{ tRow.matchesPlayed }}</td>
+                                  <td class="p-2 text-center text-emerald-400 font-black whitespace-nowrap">{{ tRow.matchesWon }}</td>
+                                  <td class="p-2 text-center text-rose-400/60 font-bold whitespace-nowrap">{{ tRow.matchesLost }}</td>
+                                  <td class="p-2 text-center font-bold whitespace-nowrap" :class="tRow.vacasDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ tRow.vacasDiff > 0 ? '+' : '' }}{{ tRow.vacasDiff }}</td>
+                                  <td class="p-2 text-center font-bold whitespace-nowrap" :class="tRow.tantosDiff >= 0 ? 'text-slate-300' : 'text-rose-400/70'">{{ tRow.tantosDiff > 0 ? '+' : '' }}{{ tRow.tantosDiff }}</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
                         </div>
                       </div>
                     </div>
