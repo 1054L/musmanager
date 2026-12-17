@@ -77,6 +77,12 @@ services:
       - "8000:80"
     expose:
       - "80"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mus-web.rule=Host(`musmanager.com`) || Host(`www.musmanager.com`)
+      - traefik.http.routers.mus-web.entrypoints=websecure
+      - traefik.http.routers.mus-web.tls.certresolver=letsencrypt
+      - traefik.http.services.mus-web.loadbalancer.server.port=80
     networks:
       internal:
         aliases:
@@ -90,6 +96,12 @@ services:
     restart: always
     ports:
       - "8002:3000"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mus-mercure.rule=Host(`musmanager.com`) || Host(`www.musmanager.com`)
+      - traefik.http.routers.mus-mercure.entrypoints=websecure
+      - traefik.http.routers.mus-mercure.tls.certresolver=letsencrypt
+      - traefik.http.services.mus-mercure.loadbalancer.server.port=80
     environment:
       # SERVER_NAME must be set to :3000 as requested for NPM forward port
       SERVER_NAME: :3000
@@ -123,7 +135,6 @@ networks:
     driver: bridge
   proxy:
     external: true
-    name: mus_proxy
 
 volumes:
   db_data:
