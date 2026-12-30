@@ -613,6 +613,7 @@
       "matches": "Partidak",
       "standings": "Sailkapena",
       "bracket": "Koadroa",
+      "final_standings": "Azken Sailkapena",
       "teams": "Bikoteak",
       "admin": "Administrazioa"
     },
@@ -683,6 +684,35 @@
       "finalist_b": "B FINALISTA",
       "semifinalist_a": "A FINALERDIKOA",
       "semifinalist_b": "B FINALERDIKOA"
+    },
+    "final_standings": {
+      "title": "Azken Sailkapen Osoa",
+      "subtitle": "Parte hartu duten {count} bikoteen posizio ofiziala hasieratik amaierara",
+      "provisional_banner": "Behin-behineko sailkapena — txapelketa martxan dago oraindik",
+      "final_banner": "Txapelketako behin betiko sailkapen ofiziala",
+      "col_phase": "Fasea / Emaitza",
+      "in_progress": "Jokoan",
+      "empty": "Ez dago azken sailkapenik eskuragarri oraindik",
+      "criteria_note_groups": "Lehenik azken koadroan lortutako txandaren arabera ordenatua (Txapelduna, Azpitxapelduna, 3., 4., Final-laurdenak...) eta, multzo-fasean amaitu zuten bikoteentzat, multzoko postuaren eta Musaren berdinketa-hausteko 6 irizpide ofizialen arabera.",
+      "criteria_note_eliminatory": "Kanporaketa-koadroan lortutako txandaren arabera ordenatua. Txanda bereko postuak Musaren 6 berdinketa-hauste irizpide ofizialen bidez ordenatzen dira.",
+      "criteria_note_league": "Liga erregularreko sailkapen eta berdinketa-hausteko 6 irizpide ofizialen arabera ordenatua.",
+      "phases": {
+        "champion": "Txapelduna",
+        "runner_up": "Azpitxapelduna",
+        "third_place": "3. Postua",
+        "fourth_place": "4. Postua",
+        "finalist": "Finalista",
+        "third_place_contender": "3. eta 4. Postua",
+        "semifinals": "Finalerdiak",
+        "quarterfinals": "Final-laurdenak",
+        "round_16": "Final-zortzirenak",
+        "round_32": "Final-hamaseirenak",
+        "round_64": "Final-hogeitahamarrenak",
+        "round_n": "{round}. Txanda",
+        "group_stage": "{rank}. {group} taldean",
+        "league": "Liga Erregularra",
+        "pending": "Zain"
+      }
     },
     "teams": {
       "empty": "Ez dago talderik izena emanda oraindik",

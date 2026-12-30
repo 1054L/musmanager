@@ -431,6 +431,15 @@ export const tournamentService = {
     return response.json();
   },
 
+  async getFinalStandings(uuid) {
+    const response = await fetch(`${API_URL}/tournament/${uuid}/final-standings`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Error al cargar la clasificación final');
+    }
+    return response.json();
+  },
+
   async inviteManagers(uuid, invitations) {
     const response = await fetch(`${API_URL}/admin/tournament/${uuid}/managers`, {
       method: 'POST',

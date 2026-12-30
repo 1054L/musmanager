@@ -614,6 +614,7 @@
       "matches": "Partidas",
       "standings": "Clasificación",
       "bracket": "Cuadro",
+      "final_standings": "Clasificación Final",
       "teams": "Parejas",
       "admin": "Administración"
     },
@@ -684,6 +685,35 @@
       "finalist_b": "FINALISTA B",
       "semifinalist_a": "SEMIFINALISTA A",
       "semifinalist_b": "SEMIFINALISTA B"
+    },
+    "final_standings": {
+      "title": "Clasificación Final Completa",
+      "subtitle": "Posición oficial de las {count} parejas participantes de principio a fin",
+      "provisional_banner": "Clasificación provisional — el campeonato sigue en curso",
+      "final_banner": "Clasificación definitiva oficial del campeonato",
+      "col_phase": "Fase / Resultado",
+      "in_progress": "En juego",
+      "empty": "No hay clasificación final disponible todavía",
+      "criteria_note_groups": "Ordenada primero por la ronda alcanzada en la fase eliminatoria (Campeón, Subcampeón, 3º, 4º, Cuartos...) y, para las parejas que terminaron en fase de grupos, por su puesto en su grupo y los 6 criterios oficiales de desempate.",
+      "criteria_note_eliminatory": "Ordenada según la ronda alcanzada en el cuadro eliminatorio. Dentro de la misma ronda, las posiciones se ordenan aplicando los 6 criterios oficiales de desempate del Mus.",
+      "criteria_note_league": "Ordenada íntegramente según los 6 criterios oficiales de clasificación y desempate de la liga regular.",
+      "phases": {
+        "champion": "Campeón",
+        "runner_up": "Subcampeón",
+        "third_place": "3er Puesto",
+        "fourth_place": "4º Puesto",
+        "finalist": "Finalista",
+        "third_place_contender": "3er y 4º Puesto",
+        "semifinals": "Semifinales",
+        "quarterfinals": "Cuartos de Final",
+        "round_16": "Octavos de Final",
+        "round_32": "Dieciseisavos de Final",
+        "round_64": "Treintadosavos de Final",
+        "round_n": "Ronda {round}",
+        "group_stage": "{rank}º en {group}",
+        "league": "Liga Regular",
+        "pending": "Pendiente"
+      }
     },
     "teams": {
       "empty": "No hay equipos inscritos todavía",

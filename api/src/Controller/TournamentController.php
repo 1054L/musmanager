@@ -1267,6 +1267,18 @@ class TournamentController extends AbstractController
         return new JsonResponse($standingCalculator->calculateByGroups($tournament));
     }
 
+    #[Route('/api/tournament/{uuid}/final-standings', name: 'app_tournament_final_standings', methods: ['GET'])]
+    public function getFinalStandings(
+        string $uuid,
+        TournamentRepository $tournamentRepository,
+        StandingCalculator $standingCalculator
+    ): JsonResponse {
+        $tournament = $tournamentRepository->findOneBy(['uuidAccessToken' => $uuid]);
+        if (!$tournament) return new JsonResponse(['error' => 'Torneo no encontrado'], 404);
+
+        return new JsonResponse($standingCalculator->calculateFinalStandings($tournament));
+    }
+
     /**
      * @param TournamentTeam[] $teams
      */

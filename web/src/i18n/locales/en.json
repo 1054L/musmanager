@@ -614,6 +614,7 @@
       "matches": "Matches",
       "standings": "Standings",
       "bracket": "Bracket",
+      "final_standings": "Final Standings",
       "teams": "Pairs",
       "admin": "Administration"
     },
@@ -684,6 +685,35 @@
       "finalist_b": "FINALIST B",
       "semifinalist_a": "SEMIFINALIST A",
       "semifinalist_b": "SEMIFINALIST B"
+    },
+    "final_standings": {
+      "title": "Complete Final Standings",
+      "subtitle": "Official ranking of all {count} participating pairs from 1st to last",
+      "provisional_banner": "Provisional standings — the tournament is still in progress",
+      "final_banner": "Official final tournament standings",
+      "col_phase": "Stage / Result",
+      "in_progress": "Active",
+      "empty": "No final standings available yet",
+      "criteria_note_groups": "Ordered first by the knockout round reached (Champion, Runner-up, 3rd, 4th, Quarterfinals...) and, for pairs eliminated in the group stage, by their group position and the 6 official Mus tie-breaker criteria.",
+      "criteria_note_eliminatory": "Ordered by the round reached in the knockout bracket. Ties within the same round are resolved using the 6 official Mus standings criteria.",
+      "criteria_note_league": "Ordered entirely according to the 6 official regular league standings and tie-breaker criteria.",
+      "phases": {
+        "champion": "Champion",
+        "runner_up": "Runner-up",
+        "third_place": "3rd Place",
+        "fourth_place": "4th Place",
+        "finalist": "Finalist",
+        "third_place_contender": "3rd & 4th Place",
+        "semifinals": "Semi-finals",
+        "quarterfinals": "Quarter-finals",
+        "round_16": "Round of 16",
+        "round_32": "Round of 32",
+        "round_64": "Round of 64",
+        "round_n": "Round {round}",
+        "group_stage": "#{rank} in {group}",
+        "league": "Regular League",
+        "pending": "Pending"
+      }
     },
     "teams": {
       "empty": "No enrollments yet",

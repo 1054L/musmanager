@@ -115,6 +115,56 @@ const toast = useToast()
 const { subscribe } = useMercure()
 const activeTab = ref('matches')
 const classification = ref({})
+const finalStandingsData = ref({
+  type: null,
+  status: null,
+  isProvisional: true,
+  hasKnockout: false,
+  hasThirdPlace: false,
+  standings: []
+})
+const finalStandings = computed(() => finalStandingsData.value?.standings || [])
+
+const getFinalPhaseLabel = (row) => {
+  if (!row) return ''
+  const key = row.phaseKey || 'pending'
+  if (key === 'group_stage') {
+    return t('tournament_view.final_standings.phases.group_stage', {
+      rank: row.groupRank || '-',
+      group: row.groupName ? getStageLabel(row.groupName) : '-'
+    })
+  }
+  if (key === 'round_n') {
+    return t('tournament_view.final_standings.phases.round_n', { round: row.phaseRound || '' })
+  }
+  return t(`tournament_view.final_standings.phases.${key}`)
+}
+
+const getFinalPositionBadgeClass = (pos) => {
+  if (pos === 1) return 'bg-[#e9c349]/25 text-[#e9c349] border border-[#e9c349]/60 shadow-[0_0_12px_rgba(233,195,73,0.25)]'
+  if (pos === 2) return 'bg-slate-300/20 text-slate-200 border border-slate-300/50'
+  if (pos === 3) return 'bg-amber-600/25 text-amber-400 border border-amber-500/50'
+  return 'bg-white/5 text-slate-400 border border-white/10'
+}
+
+const getFinalPhaseBadgeClass = (row) => {
+  if (row.phaseKey === 'champion') return 'bg-[#e9c349]/20 text-[#e9c349] border border-[#e9c349]/40'
+  if (row.phaseKey === 'runner_up') return 'bg-slate-300/15 text-slate-200 border border-slate-300/30'
+  if (row.phaseKey === 'third_place') return 'bg-amber-600/20 text-amber-400 border border-amber-500/40'
+  if (row.phaseKey === 'fourth_place') return 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+  if (row.isAlive) return 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+  if (['semifinals', 'quarterfinals', 'round_16', 'round_32', 'round_64', 'round_n'].includes(row.phaseKey)) {
+    return 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+  }
+  return 'bg-white/5 text-slate-400 border border-white/10'
+}
+
+const finalStandingsCriteriaNote = computed(() => {
+  const type = tournament.value?.type
+  if (type === 'groups') return t('tournament_view.final_standings.criteria_note_groups')
+  if (type === 'eliminatory') return t('tournament_view.final_standings.criteria_note_eliminatory')
+  return t('tournament_view.final_standings.criteria_note_league')
+})
 const normalizedClassification = computed(() => {
   if (!classification.value) return {};
   // If it's already an object with keys (grouped by groups/tables)
@@ -412,6 +462,7 @@ const hasActiveTabContent = computed(() => {
            Object.values(normalizedClassification.value).flat().length > 0
   }
   if (activeTab.value === 'bracket') return bracketMatches.value.length > 0
+  if (activeTab.value === 'final_standings') return finalStandings.value.length > 0
   if (activeTab.value === 'teams') return (tournament.value.teams?.length || 0) > 0
   return false
 })
@@ -449,6 +500,15 @@ const fetchTournament = async () => {
     if (data.type === 'groups' || data.type === 'league') {
        classification.value = await tournamentService.getClassification(route.params.uuid)
     }
+
+    finalStandingsData.value = await tournamentService.getFinalStandings(route.params.uuid).catch(() => ({
+      type: data.type,
+      status: data.status,
+      isProvisional: data.status !== 'finished',
+      hasKnockout: false,
+      hasThirdPlace: data.hasThirdPlace || false,
+      standings: []
+    }))
 
     // Set default tab for different tournament types
     if (data.type === 'eliminatory' && activeTab.value === 'matches') {
@@ -501,6 +561,7 @@ onMounted(() => {
       if (tournament.value?.type === 'groups' || tournament.value?.type === 'league') {
         classification.value = await tournamentService.getClassification(route.params.uuid);
       }
+      finalStandingsData.value = await tournamentService.getFinalStandings(route.params.uuid).catch(() => finalStandingsData.value);
     }
   });
 
@@ -656,8 +717,8 @@ const saveMatchResult = async () => {
       <!-- Main Content Container -->
       <div :class="showActivity ? 'col-12 lg:col-8' : 'col-12'">
         <div class="card p-3 md:p-6 mus-glass border-white/5">
-           <div class="flex justify-content-between align-items-center mb-2 border-b border-white/5 pb-4">
-              <div class="flex gap-4">
+           <div class="flex flex-wrap justify-content-between align-items-center gap-3 mb-2 border-b border-white/5 pb-4">
+              <div class="flex flex-wrap gap-2 md:gap-4">
                 <button v-if="tournament.type === 'league' || tournament.type === 'groups'" @click="activeTab = 'standings'" 
                         class="mus-tab-btn" :class="{ active: activeTab === 'standings' }">
                   {{ t('tournament_view.tabs.standings') }}
@@ -669,6 +730,10 @@ const saveMatchResult = async () => {
                 <button v-if="tournament.type === 'eliminatory' || tournament.type === 'groups'" @click="activeTab = 'bracket'" 
                         class="mus-tab-btn" :class="{ active: activeTab === 'bracket' }">
                   {{ t('tournament_view.tabs.bracket') }}
+                </button>
+                <button @click="activeTab = 'final_standings'" 
+                        class="mus-tab-btn" :class="{ active: activeTab === 'final_standings' }">
+                  {{ t('tournament_view.tabs.final_standings') }}
                 </button>
                 <button @click="activeTab = 'teams'" 
                         class="mus-tab-btn" :class="{ active: activeTab === 'teams' }">
@@ -1234,6 +1299,160 @@ const saveMatchResult = async () => {
                     </div>
                   </div>
                </div>
+            </div>
+
+            <div v-else-if="activeTab === 'final_standings'" class="final-standings-container">
+               <div v-if="finalStandings.length === 0" class="text-center py-10 opacity-30">
+                 <i class="pi pi-trophy text-4xl mb-4"></i>
+                 <p class="font-bold">{{ t('tournament_view.final_standings.empty') }}</p>
+               </div>
+
+               <template v-else>
+                 <!-- Header & Status Banner -->
+                 <div class="mb-6 p-4 rounded-2xl flex flex-wrap align-items-center justify-content-between gap-3 border"
+                      :class="finalStandingsData.isProvisional
+                        ? 'bg-[#e9c349]/[0.06] border-[#e9c349]/25'
+                        : 'bg-emerald-500/[0.08] border-emerald-500/30'">
+                   <div class="flex align-items-center gap-3">
+                     <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%;"
+                          class="flex align-items-center justify-content-center"
+                          :class="finalStandingsData.isProvisional ? 'bg-[#e9c349]/15 text-[#e9c349]' : 'bg-emerald-500/20 text-emerald-300'">
+                       <i class="pi text-base" :class="finalStandingsData.isProvisional ? 'pi-clock' : 'pi-trophy'"></i>
+                     </div>
+                     <div>
+                       <h4 class="m-0 text-sm font-black italic uppercase tracking-wider"
+                           :class="finalStandingsData.isProvisional ? 'text-[#e9c349]' : 'text-emerald-300'">
+                         {{ t('tournament_view.final_standings.title') }}
+                       </h4>
+                       <p class="m-0 text-[11px] text-slate-400 font-bold">
+                         {{ t('tournament_view.final_standings.subtitle', { count: finalStandings.length }) }}
+                       </p>
+                     </div>
+                   </div>
+
+                   <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border"
+                         :class="finalStandingsData.isProvisional
+                           ? 'bg-[#e9c349]/15 border-[#e9c349]/35 text-[#e9c349]'
+                           : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'">
+                     {{ finalStandingsData.isProvisional ? t('tournament_view.final_standings.provisional_banner') : t('tournament_view.final_standings.final_banner') }}
+                   </span>
+                 </div>
+
+                 <!-- Top 3 Podium Cards (when at least 1 match is played) -->
+                 <div v-if="finalStandings.some(r => r.matchesPlayed > 0)" class="grid mb-6">
+                   <div v-for="podiumRow in finalStandings.slice(0, 3)" :key="'podium-' + podiumRow.id" class="col-12 md:col-4 p-2">
+                     <div class="p-4 rounded-2xl border h-full flex align-items-center gap-4 transition-all"
+                          :class="podiumRow.position === 1
+                            ? 'bg-gradient-to-br from-[#e9c349]/15 to-black/40 border-[#e9c349]/50 shadow-[0_0_25px_rgba(233,195,73,0.12)]'
+                            : (podiumRow.position === 2
+                              ? 'bg-gradient-to-br from-slate-300/10 to-black/40 border-slate-300/30'
+                              : 'bg-gradient-to-br from-amber-600/15 to-black/40 border-amber-500/30')">
+                       <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 50%;"
+                            class="flex align-items-center justify-content-center font-black italic text-lg"
+                            :class="getFinalPositionBadgeClass(podiumRow.position)">
+                         {{ podiumRow.position }}º
+                       </div>
+                       <div class="min-w-0 flex-1">
+                         <div class="flex align-items-center gap-2 mb-1">
+                           <span class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider"
+                                 :class="getFinalPhaseBadgeClass(podiumRow)">
+                             {{ getFinalPhaseLabel(podiumRow) }}
+                           </span>
+                           <span v-if="podiumRow.groupName && tournament.type === 'groups'"
+                                 class="text-[9px] font-bold uppercase text-slate-500">
+                             {{ getStageLabel(podiumRow.groupName) }}
+                           </span>
+                         </div>
+                         <div class="font-black italic uppercase text-white text-base truncate" :title="podiumRow.teamName">
+                           {{ podiumRow.teamName }}
+                         </div>
+                         <div class="text-[10px] font-bold text-slate-400 mt-1">
+                           {{ t('tournament_view.classification.mw') }}: <span class="text-emerald-400">{{ podiumRow.matchesWon }}</span>
+                           · {{ t('tournament_view.classification.vdiff') }}: <span :class="podiumRow.vacasDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ podiumRow.vacasDiff > 0 ? '+' : '' }}{{ podiumRow.vacasDiff }}</span>
+                           · {{ t('tournament_view.classification.tdiff') }}: <span :class="podiumRow.tantosDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ podiumRow.tantosDiff > 0 ? '+' : '' }}{{ podiumRow.tantosDiff }}</span>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+
+                 <!-- Complete 1..N Standings Table -->
+                 <div class="mus-table-wrapper rounded-2xl overflow-hidden border border-white/5 bg-white/5 overflow-x-auto">
+                   <table class="w-full text-left border-collapse min-w-[860px]">
+                     <thead>
+                       <tr class="bg-white/5 text-[10px] uppercase font-black tracking-widest text-slate-500">
+                         <th class="p-4 text-center border-r border-white/5" style="width: 64px; min-width: 64px;">#</th>
+                         <th class="p-4 min-w-[200px]">{{ t('tournament_view.classification.team') }}</th>
+                         <th class="p-4 min-w-[160px]">{{ t('tournament_view.final_standings.col_phase') }}</th>
+                         <th class="p-4 text-center border-l border-white/5" style="width: 56px;" :title="t('tournament_view.classification.played_title')">{{ t('tournament_view.classification.played') }}</th>
+                         <th class="p-4 text-center" style="width: 56px;" :title="t('tournament_view.classification.mw_title')">{{ t('tournament_view.classification.mw') }}</th>
+                         <th class="p-4 text-center" style="width: 56px;" :title="t('tournament_view.classification.ml_title')">{{ t('tournament_view.classification.ml') }}</th>
+                         <th class="p-4 text-center bg-white/[0.03]" style="width: 56px;" :title="t('tournament_view.classification.vw_title')">{{ t('tournament_view.classification.vw') }}</th>
+                         <th class="p-4 text-center bg-white/[0.03]" style="width: 56px;" :title="t('tournament_view.classification.vl_title')">{{ t('tournament_view.classification.vl') }}</th>
+                         <th class="p-4 text-center italic" style="width: 72px;" :title="t('tournament_view.classification.vdiff_title')">{{ t('tournament_view.classification.vdiff') }}</th>
+                         <th class="p-4 text-center" style="width: 72px;" :title="t('tournament_view.classification.tf_title')">{{ t('tournament_view.classification.tf') }}</th>
+                         <th class="p-4 text-center" style="width: 72px;" :title="t('tournament_view.classification.tc_title')">{{ t('tournament_view.classification.tc') }}</th>
+                         <th class="p-4 text-center italic" style="width: 76px;" :title="t('tournament_view.classification.tdiff_title')">{{ t('tournament_view.classification.tdiff') }}</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr v-for="row in finalStandings" :key="'final-' + row.id"
+                           class="border-t border-white/5 transition-colors"
+                           :class="row.position === 1
+                             ? 'bg-[#e9c349]/[0.08] hover:bg-[#e9c349]/[0.14]'
+                             : (row.position <= 3 ? 'bg-white/[0.03] hover:bg-white/[0.06]' : 'hover:bg-white/[0.03]')">
+                         <td class="p-3 text-center border-r border-white/5">
+                           <span style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;"
+                                 class="inline-flex align-items-center justify-content-center text-xs font-black"
+                                 :class="getFinalPositionBadgeClass(row.position)">
+                             {{ row.position }}
+                           </span>
+                         </td>
+                         <td class="p-4 font-black uppercase italic text-sm">
+                           <div class="flex align-items-center justify-content-between gap-2">
+                             <span :class="row.position === 1 ? 'text-[#e9c349]' : 'text-main'">
+                               {{ row.teamName }}
+                             </span>
+                             <span v-if="row.groupName && tournament.type === 'groups'"
+                                   class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400 text-[9px] font-bold uppercase tracking-wider not-italic whitespace-nowrap">
+                               {{ getStageLabel(row.groupName) }}
+                             </span>
+                           </div>
+                         </td>
+                         <td class="p-4">
+                           <div class="flex align-items-center gap-2 flex-wrap">
+                             <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider whitespace-nowrap"
+                                   :class="getFinalPhaseBadgeClass(row)">
+                               {{ getFinalPhaseLabel(row) }}
+                             </span>
+                             <span v-if="row.isAlive && row.phaseKey !== 'league' && row.phaseKey !== 'finalist' && row.phaseKey !== 'third_place_contender'"
+                                   class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[8px] font-black uppercase tracking-wider whitespace-nowrap">
+                               {{ t('tournament_view.final_standings.in_progress') }}
+                             </span>
+                           </div>
+                         </td>
+                         <td class="p-4 text-center text-slate-400 font-bold border-l border-white/5">{{ row.matchesPlayed }}</td>
+                         <td class="p-4 text-center font-black text-emerald-400">{{ row.matchesWon }}</td>
+                         <td class="p-4 text-center font-bold text-rose-400/50">{{ row.matchesLost }}</td>
+                         <td class="p-4 text-center font-bold text-emerald-400/70 bg-white/[0.01]">{{ row.vacasWon }}</td>
+                         <td class="p-4 text-center font-bold text-rose-400/70 bg-white/[0.01]">{{ row.vacasLost }}</td>
+                         <td class="p-4 text-center font-black italic" :class="row.vacasDiff >= 0 ? 'text-emerald-500' : 'text-rose-500'">{{ row.vacasDiff > 0 ? '+' : '' }}{{ row.vacasDiff }}</td>
+                         <td class="p-4 text-center font-bold text-slate-400">{{ row.tantosFavor }}</td>
+                         <td class="p-4 text-center font-bold text-slate-600">{{ row.tantosContra }}</td>
+                         <td class="p-4 text-center font-black italic" :class="row.tantosDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ row.tantosDiff > 0 ? '+' : '' }}{{ row.tantosDiff }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+
+                 <!-- Ranking Criteria Explanation Note -->
+                 <div class="mt-6 p-4 rounded-2xl bg-white/[0.02] border border-white/10 flex align-items-start gap-3">
+                   <i class="pi pi-info-circle text-[#e9c349] text-sm mt-0.5"></i>
+                   <p class="m-0 text-xs text-slate-400 font-medium leading-relaxed">
+                     {{ finalStandingsCriteriaNote }}
+                   </p>
+                 </div>
+               </template>
             </div>
 
             <div v-else-if="activeTab === 'teams'">
