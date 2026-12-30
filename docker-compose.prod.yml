@@ -98,10 +98,11 @@ services:
       - "8002:3000"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.mus-mercure.rule=Host(`musmanager.com`) || Host(`www.musmanager.com`)
+      - traefik.http.routers.mus-mercure.rule=(Host(`musmanager.com`) || Host(`www.musmanager.com`)) && PathPrefix(`/.well-known/mercure`)
       - traefik.http.routers.mus-mercure.entrypoints=websecure
       - traefik.http.routers.mus-mercure.tls.certresolver=letsencrypt
-      - traefik.http.services.mus-mercure.loadbalancer.server.port=80
+      - traefik.http.services.mus-mercure.loadbalancer.server.port=3000
+      - traefik.docker.network=proxy
     environment:
       # SERVER_NAME must be set to :3000 as requested for NPM forward port
       SERVER_NAME: :3000
